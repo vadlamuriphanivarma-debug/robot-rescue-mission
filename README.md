@@ -1,399 +1,319 @@
-# ROBOT RESCUE MISSION
-*Autonomous emergency response - an academic AI project*
+<div align="center">
 
-A fully playable rescue game. A robot must find humans in a damaged city, carry them one by one to the
-safe zone and do it before the clock runs out.
+# 🤖 Robot Rescue Mission
+
+### *Autonomous Emergency Response — An Interactive Agentic AI & A\* Path Planning Game*
+
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-Play%20Now-00e5ff?style=for-the-badge&logo=render&logoColor=white)](https://robot-rescue-mission.onrender.com)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-Source%20Code-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vadlamuriphanivarma-debug/robot-rescue-mission)
+
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![Mesa](https://img.shields.io/badge/Mesa-3.5.1-2563EB?style=flat-square)
+![Solara](https://img.shields.io/badge/Solara-1.64.0-00B8D4?style=flat-square)
+![Algorithm](https://img.shields.io/badge/Pathfinding-A*%20Search%20(Hand--Written)-FFD400?style=flat-square)
+![Deployed on Render](https://img.shields.io/badge/Deployed%20on-Render-46E3B7?style=flat-square&logo=render&logoColor=black)
+
+**[🎮 Play the Live Game](https://robot-rescue-mission.onrender.com)** &nbsp;·&nbsp;
+[Features](#-highlights) &nbsp;·&nbsp;
+[How to Play](#-how-to-play) &nbsp;·&nbsp;
+[Agentic AI Concepts](#-agentic-ai-concepts-demonstrated-in-this-game) &nbsp;·&nbsp;
+[Run Locally](#-install-and-run-locally)
+
+> **⏳ First-load tip:** The live demo runs on Render's free tier, so if the app has been idle it may take **~30–60 seconds** to wake up on the first visit. Please give it a moment!
+
+</div>
+
+---
+
+## 🌟 Overview
+
+**Robot Rescue Mission** is a fully playable, browser-based autonomous rescue simulation built with **Python**, **Mesa**, and **Solara**. A rescue robot must locate trapped humans across damaged city grids, navigate around walls, buildings, and rubble, carry each victim safely back to the rescue zone, and complete the mission before time runs out.
+
+You can **pilot the robot yourself** using keyboard or on-screen controls, or switch to **`AI AUTONOMOUS`** mode and watch a goal-based agent perceive the world, compare victim costs, run **hand-written A\* search**, plan optimal routes, execute step by step, and replan after every rescue.
 
 | Layer | Technology | Responsibility |
-|-------|-----------|----------------|
-| Simulation | **Mesa 3.x** | `RobotAgent`, `VictimAgent`, `ObstacleAgent`, `SafeZoneAgent`, grid, positions |
-| Intelligence | **A\*** (hand-written, `ai/astar.py`) | robot -> human and human -> safe-zone route planning |
-| User interface | **Solara** (100 %) | grid, dashboard, buttons, selectors, timers, win/lose screens |
+|---|---|---|
+| **Simulation** | **Mesa 3.x** | `RobotAgent`, `VictimAgent`, `ObstacleAgent`, `SafeZoneAgent`, grid world & agent coordinates |
+| **Intelligence** | **A\*** (hand-written in `ai/astar.py`) | Optimal `robot → human` and `human → safe zone` route planning with Manhattan heuristic |
+| **User Interface** | **Solara 1.64.0** + `KeyboardPilot.vue` | Responsive dark mission-control UI, live grid, controls, telemetry, overlays & global keyboard input |
+| **Deployment** | **Render** | Persistent Python WebSocket server hosting the live interactive app |
 
-No Pygame, Tkinter, Streamlit, Flask, React, HTML canvas or custom JavaScript is used. Every visible
-element (each grid cell included) is a Solara component and every changing value comes from the real game state.
+---
 
----------------------------------------------------------------------------------------------------
+## ✨ Highlights
 
-## 1. Install and run (Windows / PowerShell)
+- **Dual Play Modes:** Switch seamlessly between **`MANUAL PILOT`** and **`AI AUTONOMOUS`** right inside the Controls panel.
+- **Hand-Written A\* Search:** Real binary-heap priority queue (`f = g + h`), `OPEN`/`CLOSED` visualization, live cost comparison across all waiting victims, and step-by-step search replay.
+- **9 Solvable-by-Construction Levels:** Progress from `15×15` (`EASY`) to dense `20×20` mazes (`MEDIUM` & `HARD`) with up to 5 victims and tighter timers.
+- **Sleek Mission-Control Dashboard:** Compact dark dashboard with tight side-by-side grid layout, live telemetry tiles, AI Decision Panel, mission log, pulsing robot indicator, and color-coded legend.
+- **Responsive Controls:** Global keyboard listener supporting **Arrow keys**, **WASD**, **Space** (pause/resume), **R** (reset), plus an inline mouse/touch **D-Pad** and **`A* HINT`** overlay.
+- **Render-Safe Real-Time Loop:** Thread-safe `_RenderGate` backpressure and cached A\* overlays keep even dense `20×20` autonomous missions (Levels 5–9) smooth and crash-free.
 
-```powershell
-python -m venv .venv
+---
 
-.\.venv\Scripts\activate
+## 🎮 How to Play
 
-pip install -r requirements.txt
+1. **Try it live:** Open **[robot-rescue-mission.onrender.com](https://robot-rescue-mission.onrender.com)** (or run it locally below).
+2. **Select a level:** Choose **EASY (1–3)**, **MEDIUM (4–6)**, or **HARD (7–9)**.
+3. **Pick a mode:**
+   - **🕹️ `MANUAL PILOT`** — Move one cell at a time using:
+     - **Keyboard:** `↑ ↓ ← →` or `W A S D` (works immediately without clicking inside the grid!)
+     - **Shortcuts:** `Space` to Pause / Resume, `R` to Reset
+     - **Mouse / Touch:** Inline **D-Pad** (`← ↑ ↓ →`)
+     - Toggle **`A* HINT`** ON/OFF to preview optimal routes in real time.
+     - Stepping onto a human picks them up automatically; stepping into the green safe zone while carrying delivers them.
+   - **🤖 `AI AUTONOMOUS`** — Select a speed (**`SLOW`**, **`NORMAL`**, or **`FAST`**) and click **`START MISSION`** to watch the AI evaluate targets, search, plan, pick up, deliver, and replan autonomously.
+4. Use **`PAUSE`**, **`RESUME`**, and **`RESET`** at any time.
+5. Rescue **all humans before `TIME LEFT` hits `00:00`**!
 
-python control_test.py
+### Reading the Grid
 
-python self_test.py
-
-python -m solara run app.py
-```
-
-Then open **http://localhost:8765**
-
-If PowerShell blocks `activate` (execution policy), run this first (affects only the current window):
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-Linux / macOS: `source .venv/bin/activate` instead of the `.\.venv\Scripts\activate` line.
-Python 3.11 or 3.12 is recommended. The Windows launcher prefers Python 3.12.
-
-Optional extra check (renders the real Solara page headlessly and clicks the real buttons):
-
-```powershell
-python ui_smoke_test.py
-```
-
-> `networkx` is listed in `requirements.txt` only because Mesa 3.5 imports it internally.
-> It is **not** used for pathfinding - A\* is implemented by hand.
-
----------------------------------------------------------------------------------------------------
-
-## 2. How to play
-
-1. Choose a **difficulty / level** (EASY 1-3, MEDIUM 4-6, HARD 7-9).
-2. Choose a **mode**:
-   * **MANUAL PILOT** - click the on-screen pad **[↑] [←] [→] [↓]**. Each click moves the robot exactly one
-     cell. Walls, obstacles and the grid border block the move (status message + small penalty).
-     Walking onto a human picks them up; walking into the safe zone while carrying delivers them.
-     Tick *Show A\* hint route* to see the optimal route the AI would take.
-   * **AI AUTONOMOUS** - press **START MISSION** and watch the AI search, plan and rescue. Choose
-     SLOW / NORMAL / FAST. **PAUSE**, **RESUME** and **RESET** work at any time.
-3. The first manual move starts the mission clock automatically; in AI mode press START MISSION.
-4. Deliver every human before **TIME REMAINING** reaches 00:00.
-
-### Reading the grid
-
-| Colour / symbol | Meaning |
+| Color / Symbol | Meaning |
 |---|---|
-| blue **R** (R+2 = carrying human 2) | robot |
-| red-orange **H1, H2 ...** (white ring) | human (the ring marks the current target) |
-| green ✚ (✔ = delivered) | safe zone (3x3 base, the robot starts inside it) |
-| grey ▦ █ ▒ | building / wall / rubble (obstacles) |
-| dark teal with cyan border | A* **OPEN** list (frontier) |
-| light blue | A* **CLOSED** list (explored nodes) |
-| **yellow** arrows | final A* path *robot -> human* |
-| **lime** arrows | final A* path *human -> safe zone* (computed again after pick-up) |
+| Blue **`R`** (`R+n` when carrying) | Rescue robot |
+| Orange-Red **`H1`–`H5`** (white ring = target) | Trapped human waiting for rescue |
+| Green **`✚`** (`✔` = delivered) | Safe zone (`3×3` base) |
+| Grey **`▦` `█` `▒`** | Building / wall / rubble obstacle |
+| **Yellow / Cyan / Magenta / Orange / Lime `→`** | Live A\* path overlays for each waiting human |
+| **Lime `→`** | A\* return path (`human → safe zone`, computed fresh after pickup) |
+| Light blue | A\* **`CLOSED`** set (explored nodes) |
+| Dark teal (cyan border) | A\* **`OPEN`** set (frontier) |
 
-### Mission states
-`READY`, `RUNNING`, `PAUSED`, `RESCUING`, `RETURNING`, `COMPLETED`, `FAILED`, `RESET` (always shown in the panel).
+### Mission States
+`READY` · `RUNNING` · `PAUSED` · `RESCUING` · `RETURNING` · `COMPLETED` · `FAILED` · `RESET`
 
----------------------------------------------------------------------------------------------------
+---
 
-## 3. The AI loop
+## 🧠 Agentic AI Concepts Demonstrated in This Game
 
+### What Is Agentic AI?
+
+**Agentic AI** describes a system that works toward a goal by continuously **observing its environment**, **deciding what to do next**, **planning a sequence of actions**, **acting**, and **using feedback from the new state** to guide its next step — rather than waiting for a human to micromanage every single move.
+
+An agentic loop typically combines:
+
+1. **Goal** — a clear target outcome to accomplish.
+2. **Perception / Sensing** — reading relevant state from the environment.
+3. **Reasoning & Decision-Making** — evaluating options and picking the best next objective.
+4. **Planning** — computing a valid sequence of actions toward the chosen goal.
+5. **Action Execution** — performing actions step by step in the environment.
+6. **Feedback & Replanning** — observing what changed and adapting until the goal is achieved.
+
+### What You Can Learn About Agentic AI Through This Game
+
+Whether you are studying AI coursework, preparing for a viva/interview, or exploring autonomous agents for the first time, this game lets you **see each core concept happen live on screen**:
+
+| Agentic AI Concept | How You See & Learn It in This Game |
+|---|---|
+| **Goal Definition** | Rescue every waiting human and deliver each to the safe zone before time runs out. |
+| **Environment & State Space** | A discrete grid containing the robot, humans, obstacles, safe cells, and carrying state. |
+| **Perception / Sensors** | `RobotAgent.sense()` reads robot position, waiting victims, obstacles, safe cells, and grid bounds. |
+| **Goal-Based Reasoning** | `DecisionEngine` switches objectives dynamically between *rescue nearest human* and *return to safety*. |
+| **Cost-Based Target Selection** | Runs A\* to every waiting human and compares **real obstacle-aware path costs** (not just straight-line distance). |
+| **Planning (A\* Search)** | `PathPlanner` invokes hand-written A\* to compute shortest collision-free paths. |
+| **Step-by-Step Action** | `RobotAgent.move_to()` executes exactly one valid adjacent move per tick — never teleporting. |
+| **Feedback & Replanning** | After every pickup, delivery, or move, the controller checks world state and triggers a fresh A\* plan. |
+| **Performance Measurement** | Tracked live via rescued count, score, efficiency bonus, moves, invalid moves, time left, and explored nodes. |
+
+### The Autonomous Decision Cycle
+
+```mermaid
+flowchart TD
+    A["World State / Start"] --> B["Sense Environment (Robot, Victims, Obstacles, Safe Zone)"]
+    B --> C{"Carrying a Victim?"}
+    C -- "No" --> D["Run A* to Every Waiting Victim"]
+    D --> E["Pick Lowest-Cost Reachable Victim"]
+    E --> F["Plan Route to Victim (A*)"]
+    C -- "Yes" --> G["Plan New Route to Safe Zone (A*)"]
+    F --> H["Execute One Adjacent Move"]
+    G --> H
+    H --> I{"State Check"}
+    I -- "Reached Victim" --> J["Pick Up Victim & Update Goal"]
+    I -- "Reached Safe Zone" --> K["Deliver Victim & Score Points"]
+    I -- "Still Moving" --> H
+    J --> B
+    K --> L{"All Victims Delivered?"}
+    L -- "No" --> B
+    L -- "Yes" --> M["MISSION COMPLETE (+ Time Bonus)"]
 ```
-IF robot is not carrying a human:
-    run A* robot -> every waiting human, choose the cheapest reachable one   (find_next_target)
-    plan_path_to_human()  -> search replay -> yellow path -> move cell by cell
-    on arrival: pickup_human()  -> objective becomes "RETURN TO SAFE ZONE"
-IF robot is carrying a human:
-    plan_path_to_safe_zone()  (a NEW A* run) -> search replay -> lime path -> move cell by cell
-    on arrival: deliver_human() -> score, DELIVERED, choose next human
-IF all humans are delivered: MISSION COMPLETE (+ time bonus)
-```
 
-### A\* details (`ai/astar.py`)
-* OPEN list = binary heap ordered by `f = g + h`, CLOSED set, g-cost dictionary, parent dictionary.
-* `h(n)` = Manhattan distance `|x1-x2| + |y1-y2|` (to the nearest goal cell when there are several).
-* 4-directional movement (up, down, left, right), boundary and obstacle checks, path reconstruction.
-* **Conventions used everywhere in the UI:**
-  `PATH LENGTH` = number of moves = `len(path) - 1` = `PATH COST` (every step costs 1);
-  `NODES EXPLORED` = size of the CLOSED set.
-* The search is computed in one go and then **replayed** over a few frames so that you can watch the
-  OPEN / CLOSED cells grow. The numbers on screen during the replay are the nodes revealed so far and end
-  at the true total.
-* To choose the nearest human the AI runs A\* to each waiting human and compares real path costs
-  (shown in the *AI Decision Panel*).
+### Example: One Autonomous Rescue Cycle
 
-### Movement
-The robot never teleports. `RobotAgent.move_to` only accepts an adjacent, free, in-bounds cell. In AI mode
-`RescueModel.step()` (Mesa) makes the robot follow its planned route exactly one cell per AI step.
+1. The robot senses its position and all waiting victims (`H1`, `H2`, `H3`, ...).
+2. `DecisionEngine` computes an A\* route to each waiting victim and picks the **lowest real path cost** (so a human behind a wall isn't mistakenly treated as closer than one with a clear corridor).
+3. The A\* search replay highlights `OPEN` and `CLOSED` cells so you can watch how the heuristic guides exploration.
+4. The robot moves one cell at a time along the optimal path around obstacles.
+5. On reaching the victim, it switches its goal to **`RETURN TO SAFE ZONE`** and executes a **new** A\* search back to the safe base.
+6. Upon delivery, it scores points, marks the victim `DELIVERED`, re-evaluates the remaining victims, and repeats until the mission completes.
 
----------------------------------------------------------------------------------------------------
+### Why A\* Works So Well Here
 
-## 4. Levels (all generated deterministically and proven solvable)
+The hand-written A\* implementation in `ai/astar.py` prioritizes nodes using:
 
-| # | Difficulty | Name | Grid | Humans | Time | Obstacle cells |
-|---|-----------|------|------|--------|------|----------------|
-| 1 | EASY | Training Yard | 15x15 | 3 | 120 s | 34 |
-| 2 | EASY | Debris Field | 15x15 | 3 | 120 s | 68 |
-| 3 | EASY | Harbor Gate | 15x15 | 3 | 120 s | 77 |
-| 4 | MEDIUM | City Block | 20x20 | 4 | 100 s | 94 |
-| 5 | MEDIUM | Collapsed Mall | 20x20 | 4 | 100 s | 126 |
-| 6 | MEDIUM | Industrial Zone | 20x20 | 4 | 100 s | 138 |
-| 7 | HARD | Maze District | 20x20 | 5 | 75 s | 150 |
-| 8 | HARD | Ruined Metropolis | 20x20 | 5 | 75 s | 161 |
-| 9 | HARD | Ground Zero | 20x20 | 5 | 75 s | 165 |
+$$f(n) = g(n) + h(n)$$
 
-Every map has buildings, barrier walls with gaps (blocked corridors) and rubble; harder levels have more
-obstacles, more humans, a different safe-zone position, forced detours and less time. `game/levels.py`
-rejects any candidate map unless A\* proves **robot -> every human** and **every human -> safe zone**, nothing
-sits inside an obstacle, objects are unique, and the total distance fits the timer.
+- **`g(n)`** — exact number of steps taken so far from the start cell.
+- **`h(n)`** — Manhattan distance heuristic (`|x₁ - x₂| + |y₁ - y₂|`) to the nearest goal cell.
+- **`f(n)`** — estimated total cost of the route passing through cell `n`.
 
-## 5. Score
+Because every move costs `1` and the grid is 4-connected (up/down/left/right), Manhattan distance is **admissible** (it never overestimates the true cost), so A\* is guaranteed to find an **optimal obstacle-avoiding path** whenever one exists.
+
+- **UI Metrics:** `PATH LENGTH` = moves = `len(path) - 1` = `PATH COST` · `NODES EXPLORED` = size of the `CLOSED` set.
+
+### PEAS Description (Academic Reference)
+
+| Component | Description |
+|---|---|
+| **Performance** | Rescue all humans, minimize time, minimize path cost, avoid obstacles & invalid moves |
+| **Environment** | Discrete `15×15` / `20×20` grid with obstacles, trapped victims, and a `3×3` safe zone |
+| **Actuators** | 4-directional adjacent movement, human pickup, human delivery |
+| **Sensors** | Robot position, human positions & statuses, obstacle map, safe-zone cells, grid dimensions |
+
+**Environment properties:** Fully observable · Single-agent · Deterministic · Sequential · Static (except countdown timer) · Discrete.
+
+### Honest Scope Note
+
+This project is an **educational, goal-based autonomous-agent simulation**. It intentionally uses classic search and rule-based decision-making rather than LLMs or reinforcement learning:
+- Decision policy is goal-based / rule-based (no LLM API calls).
+- Planning uses deterministic A\* search (not a trained ML model).
+- The grid map is fully observable inside the simulation.
+- No persistent cross-session memory, tool-calling LLM workflows, or physical robot hardware integration.
+
+### What I Learned About Agentic AI by Building This Project
+
+Building **Robot Rescue Mission** from scratch turned abstract AI theory into something visual, testable, and interactive:
+
+- **Autonomy is a loop, not a single answer:** Generating one path isn't enough — real agency requires sensing state, acting, checking outcomes, and replanning when goals change (like switching from rescue to return-to-base).
+- **Separate reasoning from planning and execution:** Keeping `DecisionEngine` (what goal to pursue), `PathPlanner` / `astar.py` (how to get there), and `RobotAgent` (taking one safe step in Mesa) decoupled makes the system far easier to understand, test, and extend.
+- **Measure true cost, not shortcuts:** Comparing real A\* path costs instead of straight-line Manhattan distance prevents poor target choices around walls and barrier corridors.
+- **Make AI decisions observable:** Visualizing `OPEN`/`CLOSED` search sets, candidate costs, expanded nodes (`g`, `h`, `f`), and live mission logs makes an agent's reasoning transparent and debuggable.
+- **Real-world engineering matters for agents:** Designing a responsive UI loop with render backpressure (`_RenderGate`), cached A\* overlays, keyboard capture, and deterministic solvability validation taught me how production reliability interacts with autonomous loops.
+
+> **Key Takeaway:** Agentic AI is not just about producing an output once — it is about **pursuing an objective through decisions, plans, actions, and continuous feedback** until the goal is achieved or a stopping condition is reached.
+
+---
+
+## 🗺️ Levels (All Proven Solvable by A\*)
+
+| # | Difficulty | Name | Grid | Humans | Time Limit | Obstacles |
+|---|---|---|---|---|---|---|
+| 1 | EASY | Training Yard | `15×15` | 3 | 120 s | 34 |
+| 2 | EASY | Debris Field | `15×15` | 3 | 120 s | 68 |
+| 3 | EASY | Harbor Gate | `15×15` | 3 | 120 s | 77 |
+| 4 | MEDIUM | City Block | `20×20` | 4 | 100 s | 94 |
+| 5 | MEDIUM | Collapsed Mall | `20×20` | 4 | 100 s | 126 |
+| 6 | MEDIUM | Industrial Zone | `20×20` | 4 | 100 s | 138 |
+| 7 | HARD | Maze District | `20×20` | 5 | 75 s | 150 |
+| 8 | HARD | Ruined Metropolis | `20×20` | 5 | 75 s | 161 |
+| 9 | HARD | Ground Zero | `20×20` | 5 | 75 s | 165 |
+
+`game/levels.py` validates every generated map using A\* to guarantee that the robot can reach every victim, every victim can reach the safe zone, no object overlaps an obstacle, and total route length fits inside the timer.
+
+## 🏆 Scoring
 
 | Event | Points |
 |---|---|
-| human picked up | +100 |
-| human delivered | +100 |
-| path efficiency (each leg, up to) | +50 (minus 5 per move above the A\* optimum) |
-| blocked / invalid move | -5 |
-| time remaining when the mission is completed | +2 per second |
-
----------------------------------------------------------------------------------------------------
-
-## 6. Project structure
-
-```
-robot_rescue_mission/
-├── app.py                 Solara entry point (Page component, reactive state, ticker thread)
-├── requirements.txt
-├── README.md
-├── self_test.py           logic tests: levels, A*, AI mission, timer, pause, reset, level select
-├── control_test.py        manual-control tests
-├── ui_smoke_test.py       (extra) headless Solara render + button clicks
-├── model/                 Mesa: rescue_model.py, robot_agent.py, victim_agent.py, obstacle_agent.py
-├── ai/                    astar.py, path_planner.py, decision_engine.py
-├── game/                  game_controller.py, levels.py, scoring.py, timer.py
-└── ui/                    game_board.py, controls.py, dashboard.py, theme.py   (Solara only)
-```
-
-Dependencies flow one way: `ui -> game -> (ai, model) `; the AI and game logic never import the UI.
-
-### Solara reactive design
-`GameController` is the single source of truth. After every action or timer/AI tick it publishes a new
-immutable `GameSnapshot` into a Solara reactive value (`solara.use_reactive`), which re-renders the board,
-telemetry and buttons. A background ticker (`solara.use_thread`) advances the countdown and the AI one
-step at a time, so the UI never blocks.
-
----------------------------------------------------------------------------------------------------
-
-## 7. Included tests and verification
-
-The repository includes automated checks for the game logic, manual controls and Solara UI:
-
-- `self_test.py` checks level data, A* route validity and optimality, autonomous mission behaviour, timer and mission states.
-- `control_test.py` checks manual movement, obstacles, invalid moves, pause/resume and manual rescue flow.
-- `ui_smoke_test.py` renders the Solara component tree and exercises UI controls headlessly.
-- `keyboard_test.py` contains keyboard callback and browser automation checks. Its browser automation section is Windows/Edge-specific and requires the optional test dependencies and browser setup.
-
-These test files are provided for local verification. Run them in your own environment and use their actual output as the test result; this repository update does not claim that every test was executed successfully on every operating system.
-
-## 8. Troubleshooting
-* *Port busy*: `python -m solara run app.py --port 8766`.
-* *`ModuleNotFoundError`*: run the commands from inside the `robot_rescue_mission` folder with the venv active.
-* *Grid looks too big/small*: use the browser zoom (Ctrl + / Ctrl -).
+| Human picked up | `+100` |
+| Human delivered to safe zone | `+100` |
+| Path efficiency (per leg, up to) | `+50` (`-5` per move above optimal A\* cost) |
+| Blocked / invalid move | `-5` |
+| Time remaining on completion | `+2` per second |
 
 ---
 
-## 9. Agentic AI concepts demonstrated in this game
-
-### What does Agentic AI mean?
-
-Agentic AI describes an AI system that can work toward a goal by observing its environment, deciding what to do, taking actions, and using the resulting state to decide what to do next. Instead of responding to every move only as a fixed user command, an autonomous agent can select and execute a sequence of actions to achieve an objective.
-
-An agentic system commonly involves:
-
-1. **Goal** – a clearly defined outcome the agent is trying to achieve.
-2. **Perception / sensing** – gathering relevant information about the current environment.
-3. **Reasoning and decision-making** – evaluating possible actions or targets.
-4. **Planning** – creating a sequence of actions to reach the selected goal.
-5. **Action** – carrying out the plan in the environment.
-6. **Feedback** – observing the updated environment and deciding what to do next.
-
-### How Robot Rescue Mission demonstrates these ideas
-
-The autonomous rescue robot is the main goal-directed agent. It operates inside a grid-based environment represented by Mesa.
-
-| Agentic AI concept | Implementation in this project |
-|---|---|
-| Goal definition | Rescue every waiting human and deliver each one to the safe zone before time expires. |
-| Environment | A grid containing the robot, victims, obstacles and safe-zone cells. |
-| Perception | `RobotAgent.sense()` provides the robot's position and waiting victims to the decision engine. |
-| Reasoning | `DecisionEngine` checks the robot's current objective and evaluates reachable victims. |
-| Target selection | A* is run for each waiting victim; the reachable victim with the lowest route cost is selected. |
-| Planning | `PathPlanner` calls the hand-written A* implementation to create a route. |
-| Action | The robot follows the route one adjacent grid cell at a time through the Mesa simulation. |
-| Feedback | After movement, pickup or delivery, the controller checks the new state and selects the next objective. |
-| Goal completion | The mission ends successfully when every victim has been delivered, or fails when the timer expires. |
-
-### The autonomous decision cycle
+## 📁 Project Structure
 
 ```text
-              START / CURRENT WORLD STATE
-                         |
-                         v
-              SENSE THE ENVIRONMENT
-        Robot position + waiting victims + map
-                         |
-                         v
-                CHECK CURRENT GOAL
-                         |
-             +-----------+-----------+
-             |                       |
-       Carrying a victim?        Not carrying?
-             |                       |
-             v                       v
-      PLAN ROUTE HOME          EVALUATE VICTIMS
-       using A*                using A* for each
-             |                       |
-             |                       v
-             |                SELECT LOWEST-COST
-             |                 REACHABLE VICTIM
-             |                       |
-             |                       v
-             |                 PLAN ROUTE TO IT
-             |                       |
-             +-----------+-----------+
-                         |
-                         v
-                EXECUTE ONE MOVE
-                         |
-                         v
-              CHECK THE NEW STATE
-              /                 \
-        Victim reached?       Safe zone reached?
-              |                      |
-              v                      v
-        PICK UP VICTIM          DELIVER VICTIM
-              |                      |
-              +----------+-----------+
-                         |
-                         v
-              UPDATE GOAL / REPLAN
-                         |
-              All victims delivered?
-                    /       \
-                  No         Yes
-                  |           |
-                  +-- LOOP    v
-                         MISSION COMPLETE
+robot_rescue_mission/
+├── app.py                        # Solara entry point, layout, _RenderGate, ticker & keyboard handler
+├── requirements.txt              # Pinned Python dependencies (Solara, Mesa, etc.)
+├── RUN_ROBOT_RESCUE_MISSION.bat  # One-click Windows launcher
+├── README.md                     # Project docs & Agentic AI guide
+├── self_test.py                  # 177 logic checks (levels, A*, AI loop, timer, pause, reset)
+├── control_test.py               # 33 manual-control & obstacle checks
+├── ui_smoke_test.py              # Headless Solara component-tree smoke test
+├── keyboard_test.py              # Keyboard callback & optional Edge CDP test
+├── model/
+│   ├── rescue_model.py           # Mesa MultiGrid world & step coordination
+│   ├── robot_agent.py            # RobotAgent: sense(), move_to(), pick_up(), drop_off()
+│   ├── victim_agent.py           # VictimAgent states: WAITING / RESCUED / DELIVERED
+│   └── obstacle_agent.py         # Obstacles & SafeZoneAgent
+├── ai/
+│   ├── astar.py                  # Hand-written A* search (heap, Manhattan h, OPEN/CLOSED events)
+│   ├── path_planner.py           # Connects RescueModel to A*
+│   └── decision_engine.py        # Objective & lowest-cost victim selection
+├── game/
+│   ├── game_controller.py        # Single source of truth, immutable GameSnapshot & A* overlay cache
+│   ├── levels.py                 # Deterministic generator & A* solvability validator (9 levels)
+│   ├── scoring.py                # Points, efficiency bonus & penalties
+│   └── timer.py                  # Countdown clock
+└── ui/
+    ├── game_board.py             # Solara grid cells, path overlays & status modals
+    ├── controls.py               # Mode, speed, level, mission buttons & compact D-pad
+    ├── dashboard.py              # Mission control telemetry, AI decision panel, legend & PEAS
+    ├── KeyboardPilot.vue         # Global capture-phase Vue component (Arrows/WASD/Space/R)
+    └── theme.py                  # Dark dashboard palette & global CSS
 ```
 
-### Example: one autonomous rescue
-
-1. The robot starts at its initial position and senses the waiting victims.
-2. The decision engine asks the path planner to calculate an A* route to each reachable victim.
-3. It compares the actual A* path costs and chooses the lowest-cost reachable victim. This is more meaningful than choosing only by straight-line distance.
-4. The robot follows the selected route, one cell at a time, without crossing obstacles.
-5. When it reaches the victim, it picks the victim up and changes its objective to returning to safety.
-6. The planner runs A* again, this time toward the safe-zone cells.
-7. After delivery, the robot senses the updated state and chooses another waiting victim.
-8. The cycle repeats until all victims are delivered or the time limit is reached.
-
-### Why A* is important
-
-The project uses the evaluation function:
-
-\[
-f(n) = g(n) + h(n)
-\]
-
-- `g(n)` is the cost already travelled from the starting cell.
-- `h(n)` is the estimated remaining cost, calculated using Manhattan distance.
-- `f(n)` is the estimated total cost of a route through the candidate cell.
-
-The algorithm maintains an OPEN priority queue and a CLOSED set, checks four-directional neighbours, avoids blocked cells and reconstructs the route using parent links. Since every move has a cost of one and Manhattan distance is admissible for this four-directional grid, A* finds an optimal path for the modeled map.
-
-### Where the agentic behaviour lives in the code
-
-| File | Responsibility |
-|---|---|
-| `model/robot_agent.py` | Robot agent, movement, carrying a victim and sensing the environment. |
-| `model/victim_agent.py` | Victim agent and its waiting, rescued and delivered states. |
-| `model/obstacle_agent.py` | Obstacle and safe-zone simulation objects. |
-| `model/rescue_model.py` | Mesa environment, grid and agent coordination. |
-| `ai/decision_engine.py` | Objective selection and next-victim decision. |
-| `ai/path_planner.py` | Connects the game world to A* route planning. |
-| `ai/astar.py` | Hand-written A* search algorithm. |
-| `game/game_controller.py` | Mission state, autonomous execution, pickup, delivery, timer and replanning. |
-| `app.py` and `ui/` | Solara interface, controls, visual search and mission feedback. |
-
-### What kind of Agentic AI is this?
-
-This project is an **educational, goal-based autonomous-agent simulation**. Its agentic characteristics are the repeated perception–decision–planning–action–feedback cycle, autonomous target selection, execution and replanning after important state changes.
-
-It is important to describe the scope accurately:
-
-- The autonomous policy is rule-based / goal-based; it does not use an LLM.
-- A* is a search-based planning algorithm; it is not a machine-learning model.
-- The map is known to the agent in the current simulation.
-- The project does not currently implement persistent memory, tool-calling LLM agents, reinforcement learning or real robot sensor integration.
-- The game demonstrates foundational agentic AI principles, but it is not a production emergency-response system.
-
-### What I learned about Agentic AI by building this game
-
-Building this project provided practical experience with:
-
-- Modeling an autonomous agent and its environment.
-- Converting a broad task into measurable goals and sub-goals.
-- Using perception to obtain the information needed for a decision.
-- Comparing candidate goals using path costs.
-- Separating decision-making from path planning and execution.
-- Using A* to plan obstacle-aware routes.
-- Executing plans step by step and checking the resulting state.
-- Replanning when the robot picks up or delivers a victim.
-- Representing agent and environment states explicitly.
-- Measuring autonomous performance using rescue count, score, moves, time and explored nodes.
-- Understanding why autonomy requires a feedback loop, not just a one-time path calculation.
-
-**Key takeaway:** Agentic AI is not only about generating an answer. It is about working toward an objective through decisions and actions, observing the outcome, and continuing until the goal is achieved or a stopping condition is reached. Robot Rescue Mission makes this cycle visible in an interactive simulation.
+Dependencies flow strictly one way: `ui → game → (ai, model)`. Game logic and A\* never import the UI.
 
 ---
 
-## 10. Run and test from Visual Studio Code
+## 💻 Install and Run Locally
 
-1. Extract the ZIP file to a normal writable folder, for example `Documents\RobotRescueMission`.
-2. Open **Visual Studio Code → File → Open Folder** and select the `robot_rescue_mission` folder (the folder containing `app.py` and `requirements.txt`).
-3. Install the Microsoft **Python** extension in VS Code if it is not already installed.
-4. Open the integrated terminal using **Terminal → New Terminal**.
-5. Run the launcher by entering:
-
+### Windows (One-Click)
+1. Download or clone the repository:
    ```powershell
-   .\RUN_ROBOT_RESCUE_MISSION.bat
+   git clone https://github.com/vadlamuriphanivarma-debug/robot-rescue-mission.git
+   cd robot-rescue-mission
    ```
+2. Double-click **`RUN_ROBOT_RESCUE_MISSION.bat`** (or run `.\RUN_ROBOT_RESCUE_MISSION.bat` in PowerShell).
+3. Open **http://127.0.0.1:8765** in your browser. Press `Ctrl+C` in the terminal to stop.
 
-   The launcher prefers Python 3.12, creates `.venv`, installs `requirements.txt`, and starts the local Solara server.
-
-6. Open **http://127.0.0.1:8765** in your browser. Keep the terminal window running while you play.
-7. To stop the server, return to the terminal and press **Ctrl+C**.
-
-### Manual VS Code setup (if you do not want to use the BAT file)
-
+### Manual Setup (Windows / macOS / Linux)
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m solara run app.py --host 127.0.0.1 --port 8765
+python -m venv .venv
+
+# Windows PowerShell
+.\.venv\Scripts\activate
+# macOS / Linux
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+python -m solara run app.py --host 127.0.0.1 --port 8765
 ```
 
-If the `py` launcher is unavailable, use `python` in place of `py -3.12` only after confirming that it points to a compatible Python version.
+> If PowerShell blocks `activate`, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first (current terminal only).
+> Python **3.11 or 3.12** is recommended. `networkx` is in `requirements.txt` only because Mesa 3.5 imports it internally — A\* is 100% hand-written.
 
-### Run the automated checks
-
-Open a second VS Code terminal while the game server is stopped, then run:
-
+### Running Tests
 ```powershell
-.\.venv\Scripts\python.exe control_test.py
-.\.venv\Scripts\python.exe self_test.py
-.\.venv\Scripts\python.exe ui_smoke_test.py
+python control_test.py     # Manual movement, collisions, pause/resume & rescue flow
+python self_test.py        # Levels, A* optimality, autonomous loop, timer & reset
+python ui_smoke_test.py    # Headless Solara component-tree check
 ```
 
-The UI smoke test is an additional headless component-tree test. It is not a substitute for opening the game in a browser and checking the interface manually.
+### Troubleshooting
+- **Port already in use:** `python -m solara run app.py --port 8766`
+- **`ModuleNotFoundError`:** Make sure your `.venv` is active and you are inside the `robot_rescue_mission` folder.
+- **Render demo feels slow initially:** The free tier sleeps when idle; wait ~30–60 seconds on the first visit, or refresh once after it wakes up.
+- **Grid looks too large/small on your screen:** Use browser zoom (`Ctrl +` / `Ctrl -`).
 
 ---
 
-## 11. GitHub portfolio description
+## 📌 GitHub Portfolio Summary
 
-**Robot Rescue Mission — Agent-Based Modeling & Agentic AI Concepts**
+> **Robot Rescue Mission — Agentic AI & A\* Path Planning Game**
+>
+> An interactive autonomous emergency-response simulation built with **Python, Mesa, and Solara**, deployed live on **Render**. Demonstrates goal-based Agentic AI: a rescue robot perceives its environment, compares reachable victims using real A\* path costs, navigates around obstacles step by step, delivers victims to safety, and replans dynamically across 9 solvable levels.
+>
+> **Live Demo:** https://robot-rescue-mission.onrender.com  
+> **Concepts:** Agentic AI · Agent-Based Modeling · Goal-Based Agents · Perception · Reasoning · A\* Search · Manhattan Heuristic · Feedback Loops · Replanning · Reactive UI
 
-An interactive Python rescue simulation built with Mesa and Solara. The project demonstrates goal-based autonomous decision-making: a robot senses its environment, evaluates reachable victims, selects a target using A* path costs, navigates around obstacles, delivers victims to a safe zone, and replans after each delivery. The game includes manual and autonomous modes, nine difficulty levels, visual A* search, mission telemetry and performance scoring.
+---
 
-**Concepts demonstrated:** Agent-based modeling, autonomous agents, perception, goal-based reasoning, target selection, heuristic search, path planning, action execution, feedback loops and replanning.
+<div align="center">
 
-**Technology:** Python, Mesa, Solara, A* pathfinding, Manhattan-distance heuristic.
+Built by **[vadlamuriphanivarma-debug](https://github.com/vadlamuriphanivarma-debug)** · If you enjoyed exploring the game, give the repo a ⭐!
+
+</div>
