@@ -1,0 +1,9 @@
+solara==1.64.0
+mesa==3.5.1
+# networkx is imported internally by Mesa 3.5 (mesa.discrete_space) - it is NOT used for A*,
+# which is implemented by hand in ai/astar.py
+networkx>=3.2
+
+ipywidgets>=8.1.0
+ipyevents>=2.0.2
+websockets>=12.0
